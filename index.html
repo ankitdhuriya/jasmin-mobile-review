@@ -1,92 +1,125 @@
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jasmin Mobile - AI Review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#f1f5f9;font-family:Arial,sans-serif;color:#172554}
+main{max-width:500px;margin:20px auto;background:white;padding:24px;border-radius:18px;box-shadow:0 5px 25px #0001}
+h1{text-align:center;color:#123d72}
+p{text-align:center;color:#64748b;line-height:1.6}
+label{display:block;font-weight:bold;margin:18px 0 8px}
+select,textarea{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
+textarea{min-height:90px}
+button{width:100%;padding:15px;margin-top:14px;border:0;border-radius:10px;background:#123d72;color:white;font-size:16px;font-weight:bold}
+.secondary{background:#e8eef7;color:#123d72}
+#result{display:none;margin-top:20px;padding:15px;background:#f1f5f9;border-radius:10px;white-space:pre-wrap;line-height:1.6}
+small{display:block;margin-top:18px;color:#64748b;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+<h1>JASMIN MOBILE</h1>
+<p>आपका अनुभव हमारे लिए महत्वपूर्ण है। ❤️<br>अपनी सच्ची राय साझा करें।</p>
+
+<label>भाषा चुनें</label>
+<select id="lang">
+<option value="hi">हिंदी</option>
+<option value="gu">ગુજરાતી</option>
+<option value="en">English</option>
+</select>
+
+<label>आपको किस बात का अच्छा अनुभव हुआ?</label>
+<select id="quality">
+<option value="">एक विकल्प चुनें</option>
+<option value="product">मोबाइल / प्रोडक्ट</option>
+<option value="service">स्टाफ और सर्विस</option>
+<option value="price">कीमत / ऑफर</option>
+<option value="accessory">मोबाइल Accessories</option>
+<option value="overall">कुल मिलाकर अनुभव</option>
+</select>
+
+<label>अपनी राय लिखें (वैकल्पिक)</label>
+<textarea id="detail" placeholder="आपको दुकान में क्या अच्छा लगा?"></textarea>
+
+<button id="generate" onclick="makeReview()">AI से Review तैयार करें</button>
+
+<div id="result"></div>
+
+<button id="copy" class="secondary" style="display:none" onclick="copyReview()">Review Copy करें</button>
+
+<button class="secondary" onclick="openGoogle()">Google पर Review दें</button>
+
+<small>कृपया Review को पढ़कर अपने वास्तविक अनुभव के अनुसार ही Google पर पोस्ट करें।</small>
+</main>
+
 <script>
-const maps = 'https://maps.app.goo.gl/eDRWCWcwwDkWaGpF6?g_st=ac';
-let draft = '';
+const maps='https://maps.app.goo.gl/eDRWCWcwwDkWaGpF6?g_st=ac';
+let draft='';
 
-async function makeReview() {
-  const lang = document.getElementById('lang').value;
-  const q = document.getElementById('quality').value;
-  const d = document.getElementById('detail').value.trim();
-  const result = document.getElementById('result');
-  const copy = document.getElementById('copy');
+async function makeReview(){
+ const lang=document.getElementById('lang').value;
+ const q=document.getElementById('quality').value;
+ const d=document.getElementById('detail').value.trim();
+ const result=document.getElementById('result');
+ const btn=document.getElementById('generate');
 
-  if (!q) {
-    alert('कृपया एक विकल्प चुनें।');
-    return;
-  }
+ if(!q){
+  alert('कृपया एक विकल्प चुनें।');
+  return;
+ }
 
-  const labels = {
-    hi: {
-      product: 'मोबाइल या प्रोडक्ट',
-      service: 'स्टाफ का व्यवहार और सर्विस',
-      price: 'कीमत या ऑफर',
-      accessory: 'मोबाइल Accessories',
-      overall: 'कुल मिलाकर अनुभव'
-    },
-    gu: {
-      product: 'મોબાઇલ અથવા પ્રોડક્ટ',
-      service: 'સ્ટાફનો વ્યવહાર અને સર્વિસ',
-      price: 'કિંમત અથવા ઓફર',
-      accessory: 'મોબાઇલ એસેસરીઝ',
-      overall: 'એકંદર અનુભવ'
-    },
-    en: {
-      product: 'mobile or product',
-      service: 'staff behaviour and service',
-      price: 'price or offer',
-      accessory: 'mobile accessories',
-      overall: 'overall experience'
-    }
-  };
+ btn.disabled=true;
+ btn.textContent='AI Review बना रहा है...';
+ result.style.display='block';
+ result.textContent='कृपया इंतजार करें...';
 
-  const languages = {
-    hi: 'Hindi',
-    gu: 'Gujarati',
-    en: 'English'
-  };
+ const labels={
+  hi:{product:'मोबाइल या प्रोडक्ट',service:'स्टाफ और सर्विस',price:'कीमत और ऑफर',accessory:'मोबाइल Accessories',overall:'कुल मिलाकर अनुभव'},
+  gu:{product:'મોબાઇલ અથવા પ્રોડક્ટ',service:'સ્ટાફ અને સર્વિસ',price:'કિંમત અને ઓફર',accessory:'મોબાઇલ એસેસરીઝ',overall:'એકંદર અનુભવ'},
+  en:{product:'mobile or product',service:'staff and service',price:'price and offers',accessory:'mobile accessories',overall:'overall experience'}
+ };
 
-  const btn = document.querySelector('button[onclick="makeReview()"]');
-  btn.disabled = true;
-  btn.textContent = 'AI Review बना रहा है...';
-  result.style.display = 'block';
-  result.textContent = 'कृपया इंतजार करें...';
-  copy.style.display = 'none';
+ try{
+  const response=await fetch('/.netlify/functions/review',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    experience:labels[lang][q]+(d?'। ग्राहक की अतिरिक्त बात: '+d:''),
+    language:lang==='hi'?'Hindi':lang==='gu'?'Gujarati':'English'
+   })
+  });
 
-  try {
-    const response = await fetch('/.netlify/functions/review', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        experience: labels[lang][q] + (d ? '. ग्राहक की अतिरिक्त बात: ' + d : ''),
-        language: languages[lang]
-      })
-    });
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Review नहीं बन पाया');
 
-    const data = await response.json();
+  draft=data.review;
+  if(!draft) throw new Error('AI से खाली जवाब मिला');
 
-    if (!response.ok) {
-      throw new Error(data.error || 'Review नहीं बन पाया');
-    }
+  result.textContent=draft;
+  document.getElementById('copy').style.display='block';
 
-    draft = data.review;
-    result.textContent = draft;
-    copy.style.display = 'block';
-
-  } catch (error) {
-    result.textContent = 'माफ कीजिए, अभी Review नहीं बन पाया। कृपया दोबारा कोशिश करें।';
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'मेरे जवाब से Review तैयार करें';
-  }
+ }catch(error){
+  result.textContent='माफ कीजिए, Review नहीं बन पाया। कृपया दोबारा कोशिश करें।';
+  console.error(error);
+ }finally{
+  btn.disabled=false;
+  btn.textContent='AI से Review तैयार करें';
+ }
 }
 
-function copyReview() {
-  navigator.clipboard.writeText(draft)
-    .then(() => alert('Review कॉपी हो गया।'));
+function copyReview(){
+ navigator.clipboard.writeText(draft)
+ .then(()=>alert('Review Copy हो गया!'))
+ .catch(()=>alert('Copy नहीं हुआ। Review को दबाकर Copy करें।'));
 }
 
-function openGoogle() {
-  window.open(maps, '_blank');
+function openGoogle(){
+ window.open(maps,'_blank');
 }
 </script>
-</body></html>
+</body>
+</html>
