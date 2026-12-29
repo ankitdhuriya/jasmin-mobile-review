@@ -1,0 +1,92 @@
+
+<script>
+const maps = 'https://maps.app.goo.gl/eDRWCWcwwDkWaGpF6?g_st=ac';
+let draft = '';
+
+async function makeReview() {
+  const lang = document.getElementById('lang').value;
+  const q = document.getElementById('quality').value;
+  const d = document.getElementById('detail').value.trim();
+  const result = document.getElementById('result');
+  const copy = document.getElementById('copy');
+
+  if (!q) {
+    alert('कृपया एक विकल्प चुनें।');
+    return;
+  }
+
+  const labels = {
+    hi: {
+      product: 'मोबाइल या प्रोडक्ट',
+      service: 'स्टाफ का व्यवहार और सर्विस',
+      price: 'कीमत या ऑफर',
+      accessory: 'मोबाइल Accessories',
+      overall: 'कुल मिलाकर अनुभव'
+    },
+    gu: {
+      product: 'મોબાઇલ અથવા પ્રોડક્ટ',
+      service: 'સ્ટાફનો વ્યવહાર અને સર્વિસ',
+      price: 'કિંમત અથવા ઓફર',
+      accessory: 'મોબાઇલ એસેસરીઝ',
+      overall: 'એકંદર અનુભવ'
+    },
+    en: {
+      product: 'mobile or product',
+      service: 'staff behaviour and service',
+      price: 'price or offer',
+      accessory: 'mobile accessories',
+      overall: 'overall experience'
+    }
+  };
+
+  const languages = {
+    hi: 'Hindi',
+    gu: 'Gujarati',
+    en: 'English'
+  };
+
+  const btn = document.querySelector('button[onclick="makeReview()"]');
+  btn.disabled = true;
+  btn.textContent = 'AI Review बना रहा है...';
+  result.style.display = 'block';
+  result.textContent = 'कृपया इंतजार करें...';
+  copy.style.display = 'none';
+
+  try {
+    const response = await fetch('/.netlify/functions/review', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        experience: labels[lang][q] + (d ? '. ग्राहक की अतिरिक्त बात: ' + d : ''),
+        language: languages[lang]
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Review नहीं बन पाया');
+    }
+
+    draft = data.review;
+    result.textContent = draft;
+    copy.style.display = 'block';
+
+  } catch (error) {
+    result.textContent = 'माफ कीजिए, अभी Review नहीं बन पाया। कृपया दोबारा कोशिश करें।';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'मेरे जवाब से Review तैयार करें';
+  }
+}
+
+function copyReview() {
+  navigator.clipboard.writeText(draft)
+    .then(() => alert('Review कॉपी हो गया।'));
+}
+
+function openGoogle() {
+  window.open(maps, '_blank');
+}
+</script>
+</body></html>
